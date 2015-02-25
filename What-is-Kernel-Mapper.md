@@ -97,3 +97,93 @@ TODO
 ```
 This JSON object defines the `test_donothing` we just mentioned in previous section. It uses two constant variables and two PriceData arrays as its arguments.
 
+# Example of Kernel Definition File
+```JSON
+{
+  "name": "AwesomeJob",
+  "types": [{
+      "name": "PriceData",
+      "fields": [
+        { "name": "dataIndex", "type": "long" },
+        { "name": "open", "type": "float" },
+        { "name": "high", "type": "float" },
+        { "name": "low", "type": "float" },
+        { "name": "close", "type": "float" }
+      ]
+    }],
+  "functions": [{
+    "name": "test_donothing",
+    "arguments": [
+      { "name": "range", "type": "int", "memoryType": "constant" },
+      { "name": "realSize", "type": "int", "memoryType": "constant" },
+      { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" },
+      { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" }
+    ]
+  }, {
+    "name": "test_donothing2",
+    "arguments": [
+      { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" },
+      { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" }
+    ]
+  }]
+```
+
+The generated files are:
+|
+-- awesome_job_structs.h
+-- awesome_job.c
+-- awesome_job.py
+
+In the file awesome_job_structs.h, Kernel Mapper generates the content like:
+```c
+#ifndef __PRICE_DATA_H__
+#define __PRICE_DATA_H__
+
+typedef struct {
+  long dataIndex;
+  float open;
+  float high;
+  float low;
+  float close;
+} PriceData;
+
+#endif
+```
+
+In the file awesome_job.c, Kernel Mapper generates a skeleton of kernel functions for you and you should implement the kernel function inside of the function, like:
+```C
+#include "awesome_job_structs.h"
+__kernel void test_donothing(const int range,
+                             const int realSize,
+                             __global PriceData* inBuffer,
+                             __global PriceData* outBuffer) {
+
+  // Please implement your kernel code here.
+}
+__kernel void test_donothing2(__global PriceData* inBuffer,
+                              __global PriceData* outBuffer) {
+  // Please implement your kernel code here.
+}
+```
+
+The awesome_job.py is the generated python source code. You don't need to write anything but use it. Just create object and call the function. The content looks like:
+```python
+class AwesomeJob:
+    ... #other members
+
+    self.PriceData = numpy.dtype([('dataIndex', numpy.int), \
+                                  ('open', numpy.float32), \
+                                  ('high', numpy.float32), \
+                                  ('low', numpy.float32), \
+                                  ('close', numpy.float32)])
+    def test_donothing(self, range, realSize, inBuffer, outBuffer):
+      ...
+
+    def test_donothing2(self, inBuffer, outBuffer):
+      ...
+
+    def prepareOutBuffer(self, size):
+      ...
+
+    ... #other functions
+```
