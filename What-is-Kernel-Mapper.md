@@ -56,17 +56,17 @@ The TypeDefinition contains two fields:
 1. name (String): name field is a String and the same as name field of structure definition.
 2. type (String): type field can be another structure or primitive types. The supported primitives are:
 
-*. byte (8bits)
-*. ubyte (8bits)
-*. short (16bits)
-*. ushort (16bits)
-*. int (32bits)
-*. uint (32bits)
-*. long (64bits)
-*. ulong (64bits)
-*. float (32bits)
-*. double (64bits)
-*. string
+* byte (8bits)
+* ubyte (8bits)
+* short (16bits)
+* ushort (16bits)
+* int (32bits)
+* uint (32bits)
+* long (64bits)
+* ulong (64bits)
+* float (32bits)
+* double (64bits)
+* string
 
 Please note that sequence of structure definition affects the generated result at the first version. If you want to use another structure as type, please put the referred structure at top of it. Otherwise, we cannot generate a valid header file.
 
