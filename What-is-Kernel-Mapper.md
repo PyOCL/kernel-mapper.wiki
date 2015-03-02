@@ -17,8 +17,8 @@ The kernel definition file contains two parts: structure definitions and functio
 As we known, it is possible to use `struct` in Open CL. This part defines the `struct`s which are used at kernel functions, see next part. At generating phase, Kernel Mapper generates the `struct` header for your, like:
 
 ```c
-#ifndef __PRICE_DATA_H__
-#define __PRICE_DATA_H__
+#ifndef __PRICE_DATA__
+#define __PRICE_DATA__
 
 typedef struct {
   long dataIndex;
@@ -62,10 +62,7 @@ The TypeDefinition contains two fields:
 * ushort (16bits)
 * int (32bits)
 * uint (32bits)
-* long (64bits)
-* ulong (64bits)
 * float (32bits)
-* double (64bits)
 * string
 
 Please note that sequence of structure definition affects the generated result at the first version. If you want to use another structure as type, please put the referred structure at top of it. Otherwise, we cannot generate a valid header file.
@@ -91,8 +88,8 @@ This JSON object defines the `PriceData` we just mentioned in previous section. 
 This parts defines the functions we want to implement in Open CL. We can use the primitive types or struct types which are defined at previous part as the function arguments. After the generation, Kernel Mapper generates the function declaration for you, like:
 ```c
 #include "kernel_structs.h"
-__kernel void test_donothing(const int range,
-                             const int realSize,
+__kernel void test_donothing(__constant int range,
+                             __constant int realSize,
                              __global PriceData* inBuffer,
                              __global PriceData* outBuffer) {
 
@@ -123,6 +120,7 @@ The ArgumentType contains three fields:
 1. name (String): the name of this argument. Again, we only accept text with the pattern, [a-zA-Z_][a-zA-Z_0-9]*.
 2. type (String): the type of this argument. It supports primitive types and structure types.
 3. memoryType (String): the memory type of this agument. According to Open CL, we may declare a memory object in global memory, local memory, or constant memory. This field should be one of the following value: "global", "local", "constant". If the value is not in these valuses, we will generate it as global memory.
+4. argType (String): the argument is in/out format.
 
 TODO: define memory access type (use host memory or copy to device)
 
@@ -131,10 +129,10 @@ TODO: define memory access type (use host memory or copy to device)
 {
   "name": "test_donothing",
   "arguments": [
-    { "name": "range", "type": "int", "memoryType": "constant" },
-    { "name": "realSize", "type": "int", "memoryType": "constant" },
-    { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" },
-    { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" }
+    { "name": "range", "type": "int", "memoryType": "constant", "argType": "in" },
+    { "name": "realSize", "type": "int", "memoryType": "constant", "argType": "in" },
+    { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global", "argType": "in" },
+    { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global", "argType": "out" }
   ]
 }
 ```
@@ -157,16 +155,16 @@ This JSON object defines the `test_donothing` we just mentioned in previous sect
   "functions": [{
     "name": "test_donothing",
     "arguments": [
-      { "name": "range", "type": "int", "memoryType": "constant" },
-      { "name": "realSize", "type": "int", "memoryType": "constant" },
-      { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" },
-      { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" }
+      { "name": "range", "type": "int", "memoryType": "constant", "argType": "in" },
+      { "name": "realSize", "type": "int", "memoryType": "constant", "argType": "in" },
+      { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global", "argType": "in" },
+      { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global", "argType": "out" }
     ]
   }, {
     "name": "test_donothing2",
     "arguments": [
-      { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" },
-      { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global" }
+      { "name": "inBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global", "argType": "in" },
+      { "name": "outBuffer", "type": { "arrayType": "PriceData" }, "memoryType": "global", "argType": "out" }
     ]
   }]
 ```
@@ -196,8 +194,8 @@ typedef struct {
 In the file awesome_job.c, Kernel Mapper generates a skeleton of kernel functions for you and you should implement the kernel function inside of the function, like:
 ```C
 #include "awesome_job_structs.h"
-__kernel void test_donothing(const int range,
-                             const int realSize,
+__kernel void test_donothing(__constant int range,
+                             __constant int realSize,
                              __global PriceData* inBuffer,
                              __global PriceData* outBuffer) {
 
@@ -219,13 +217,13 @@ class AwesomeJob:
                                   ('high', numpy.float32), \
                                   ('low', numpy.float32), \
                                   ('close', numpy.float32)])
-    def test_donothing(self, range, realSize, inBuffer, outBuffer):
+    def test_donothing(self, range, realSize, inBuffer, outBuffer, cb=None):
       ...
 
-    def test_donothing2(self, inBuffer, outBuffer):
+    def test_donothing2(self, inBuffer, outBuffer, cb=None):
       ...
 
-    def prepareOutBuffer(self, size):
+    def createBuffer(self, type, size=0, data=None):
       ...
 
     ... #other functions
