@@ -64,6 +64,7 @@ The TypeDefinition contains two fields:
 * uint (32bits)
 * float (32bits)
 * string
+* long
 
 Please note that sequence of structure definition affects the generated result at the first version. If you want to use another structure as type, please put the referred structure at top of it. Otherwise, we cannot generate a valid header file.
 
